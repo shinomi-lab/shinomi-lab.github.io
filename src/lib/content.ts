@@ -39,6 +39,13 @@ export async function getPublications(): Promise<CollectionEntry<'publications'>
   return entries.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 }
 
+export async function getCareers(): Promise<CollectionEntry<'careers'>[]> {
+  const careerFiles = import.meta.glob('../content/careers/**/[^_]*.md');
+  if (Object.keys(careerFiles).length === 0) return [];
+  const entries = await getCollection('careers');
+  return entries.sort((a, b) => (b.data.year ?? 0) - (a.data.year ?? 0));
+}
+
 const roleOrder: CollectionEntry<'members'>['data']['role'][] = [
   'professor',
   'associate-professor',

@@ -93,6 +93,13 @@ type: domestic-conference
 
 `date` は `YYYY-MM-DD` 形式で書きます。`authors` は `- ` で始まるリストにします。値に `:` や `#` を含める場合は引用符で囲んでください。DOIやURLが確認できなければ、項目を追加しません。
 
+### 進路・就職実績
+
+- `src/content/careers/` に、1件1ファイルでMarkdownを作成します。`_template.md` は例示用なので、コピーして別名で使います。
+- **必須:** `title`、`type`。`title` には確認済みの進学先または就職先の名称を書きます。個人が特定される情報や公開の承諾がない情報は記載しません。
+- `type` は `domestic-progression`（国内進学）/ `overseas-progression`（海外進学）/ `employment`（就職）から選びます。進学実績には `degree: master`（修士号）または `degree: doctor`（博士号）を必ず書き、確認中なら `degree: xx` とします。`year` は任意で、実績年度を引用符なしの整数で書きます。
+- 本文には、公開してよい研究科・専攻や職種などの補足を任意で書けます。未確認の情報は追加しません。
+
 ### お知らせ
 
 - [お知らせテンプレート](https://github.com/shinomi-lab/shinomi-lab.github.io/blob/main/src/content/news/_template.md) · [日本語のお知らせ](https://github.com/shinomi-lab/shinomi-lab.github.io/tree/main/src/content/news/ja/) · [英語のお知らせ](https://github.com/shinomi-lab/shinomi-lab.github.io/tree/main/src/content/news/en/)

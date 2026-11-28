@@ -64,6 +64,25 @@ const publications = defineCollection({
     }),
 });
 
+/** 進路・就職実績: src/content/careers/<id>.md。本文（任意）は補足として表示する */
+const careers = defineCollection({
+  loader: glob({ base: './src/content/careers', pattern: '**/[^_]*.md' }),
+  schema: z
+    .object({
+      title: z.string(),
+      /** 進学（国内・海外）または就職 */
+      type: z.enum(['domestic-progression', 'overseas-progression', 'employment']),
+      /** 進学時の学位。未確認のときは xx を指定する */
+      degree: z.enum(['master', 'doctor', 'xx']).optional(),
+      /** 実績年度。年度が特定できない場合は省略可 */
+      year: z.number().int().optional(),
+    })
+    .refine((entry) => entry.type === 'employment' || entry.degree !== undefined, {
+      message: '進学実績には degree を指定してください。未確認の場合は xx を指定します。',
+      path: ['degree'],
+    }),
+});
+
 /** お知らせ: src/content/news/<ja|en>/<id>.md。同じ id で日英をそろえる */
 const news = defineCollection({
   loader: glob({ base: './src/content/news', pattern: '**/[^_]*.md' }),
@@ -87,4 +106,4 @@ const research = defineCollection({
     }),
 });
 
-export const collections = { members, publications, news, research };
+export const collections = { members, publications, careers, news, research };

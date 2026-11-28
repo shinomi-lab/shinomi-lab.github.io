@@ -1,0 +1,54 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
+
+interface Props {
+  title: string;
+  entries: Array<{
+    career: CollectionEntry<'careers'>;
+    Content: AstroComponentFactory;
+  }>;
+  emptyText: string;
+  headingLevel?: 3 | 4 | 5;
+  showEmpty?: boolean;
+}
+
+const { title, entries, emptyText, headingLevel = 3, showEmpty = true } = Astro.props;
+const headingClass =
+  headingLevel === 3
+    ? 'mb-5 border-b border-black/10 pb-3 font-display text-2xl font-extrabold'
+    : headingLevel === 4
+      ? 'mb-5 border-b border-black/10 pb-3 font-display text-xl font-extrabold'
+      : 'mb-4 font-display text-lg font-extrabold';
+---
+
+<section>
+  {
+    headingLevel === 3 ? (
+      <h3 class={headingClass}>{title}</h3>
+    ) : headingLevel === 4 ? (
+      <h4 class={headingClass}>{title}</h4>
+    ) : (
+      <h5 class={headingClass}>{title}</h5>
+    )
+  }
+  {
+    entries.length === 0 ? (
+      showEmpty && <p class="text-neutral-500">{emptyText}</p>
+    ) : (
+      <ol class="space-y-6">
+        {entries.map(({ career, Content }) => (
+          <li>
+            <p class="font-display text-lg font-bold text-ink">{career.data.title}</p>
+            {career.data.year !== undefined && <p class="text-sm text-neutral-500">{career.data.year}</p>}
+            {career.body?.trim() && (
+              <div class="prose prose-sm prose-neutral mt-1 max-w-none">
+                <Content />
+              </div>
+            )}
+          </li>
+        ))}
+      </ol>
+    )
+  }
+</section>

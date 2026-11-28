@@ -45,6 +45,7 @@ src/
   content/           # ★ 普段更新するのはここ
     members/         #   メンバー（1 人 1 YAML）
     publications/    #   業績（1 件 1 Markdown）
+    careers/         #   進路・就職実績（1 件 1 Markdown）
     news/ja, news/en #   お知らせ
     research/ja, en  #   研究テーマ
   i18n/ui.ts         # メニューなど固定文言の日英対応表

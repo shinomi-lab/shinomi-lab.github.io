@@ -1,11 +1,12 @@
 ---
 import { render } from 'astro:content';
+import CareerList from '../components/CareerList.astro';
 import Container from '../components/Container.astro';
 import PageHeader from '../components/PageHeader.astro';
 import { publicationTextLanguage } from '../i18n/publicationLanguage';
 import { getLocale, useTranslations } from '../i18n/utils';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { getPublications } from '../lib/content';
+import { getCareers, getPublications } from '../lib/content';
 import { publicationTypeLabels } from '../lib/labels';
 
 const lang = getLocale(Astro.currentLocale);
@@ -13,6 +14,23 @@ const t = useTranslations(lang);
 const publications = await Promise.all(
   (await getPublications()).map(async (pub) => ({ pub, ...(await render(pub)) })),
 );
+const careers = await Promise.all(
+  (await getCareers()).map(async (career) => ({ career, ...(await render(career)) })),
+);
+const domesticProgressions = careers.filter(
+  ({ career }) => career.data.type === 'domestic-progression',
+);
+const overseasProgressions = careers.filter(
+  ({ career }) => career.data.type === 'overseas-progression',
+);
+const employmentOutcomes = careers.filter(({ career }) => career.data.type === 'employment');
+const progressionCount = domesticProgressions.length + overseasProgressions.length;
+const degreeGroups = [
+  { key: 'master', label: t('careers.master') },
+  { key: 'doctor', label: t('careers.doctor') },
+  { key: 'xx', label: t('careers.unknown') },
+] as const;
+const countLabel = (count: number) => `${count}${t('careers.countSuffix')}`;
 
 // 年ごとにまとめる（新しい年が先）
 const byYear = Map.groupBy(publications, ({ pub }) => pub.data.date.getFullYear());
@@ -22,53 +40,102 @@ const years = [...byYear.keys()].sort((a, b) => b - a);
 <BaseLayout title={t('nav.publications')}>
   <PageHeader title={t('nav.publications')} />
   <Container class="py-16 sm:py-24">
-  {publications.length === 0 && <p class="text-neutral-500">{t('publications.empty')}</p>}
-  <div class="space-y-16">
-    {
-      years.map((year) => (
+    <div class="space-y-20">
+      <section>
+        <h2 class="mb-8 font-display text-4xl font-extrabold">{t('publications.research')}</h2>
+        {publications.length === 0 && <p class="text-neutral-500">{t('publications.empty')}</p>}
+        <div class="space-y-16">
+          {
+            years.map((year) => (
+              <section>
+                <h3 class="mb-6 border-b border-black/10 pb-3 font-display text-3xl font-extrabold">{year}</h3>
+                <ol class="space-y-8">
+                  {byYear.get(year)?.map(({ pub, Content }) => (
+                    <li>
+                      <p class="font-display text-xs font-bold tracking-wider text-brand-600 uppercase">
+                        {publicationTypeLabels[pub.data.type][lang]}
+                      </p>
+                      <p
+                        class="mt-1 font-display text-lg font-bold text-ink"
+                        lang={publicationTextLanguage(pub.data.title, lang)}
+                      >
+                        {pub.data.url ? (
+                          <a href={pub.data.url} class="hover:text-brand-600 hover:underline">
+                            {pub.data.title}
+                          </a>
+                        ) : (
+                          pub.data.title
+                        )}
+                      </p>
+                      <p class="text-sm text-neutral-600">{pub.data.authors.join(', ')}</p>
+                      <p class="text-sm text-neutral-500 italic" lang={publicationTextLanguage(pub.data.venue, lang)}>
+                        {pub.data.venue}
+                      </p>
+                      {pub.data.doi && (
+                        <a
+                          href={`https://doi.org/${pub.data.doi}`}
+                          class="text-sm text-brand-600 hover:underline"
+                        >
+                          doi:{pub.data.doi}
+                        </a>
+                      )}
+                      {pub.body?.trim() && (
+                        <div class="prose prose-sm prose-neutral mt-1 max-w-none">
+                          <Content />
+                        </div>
+                      )}
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            ))
+          }
+        </div>
+      </section>
+
+      <section>
+        <h2 class="mb-8 font-display text-4xl font-extrabold">
+          {t('careers.progression')}（{countLabel(progressionCount)}）
+        </h2>
         <section>
-          <h2 class="mb-6 border-b border-black/10 pb-3 font-display text-3xl font-extrabold">{year}</h2>
-          <ol class="space-y-8">
-            {byYear.get(year)?.map(({ pub, Content }) => (
-              <li>
-                <p class="font-display text-xs font-bold tracking-wider text-brand-600 uppercase">
-                  {publicationTypeLabels[pub.data.type][lang]}
-                </p>
-                <p
-                  class="mt-1 font-display text-lg font-bold text-ink"
-                  lang={publicationTextLanguage(pub.data.title, lang)}
-                >
-                  {pub.data.url ? (
-                    <a href={pub.data.url} class="hover:text-brand-600 hover:underline">
-                      {pub.data.title}
-                    </a>
-                  ) : (
-                    pub.data.title
-                  )}
-                </p>
-                <p class="text-sm text-neutral-600">{pub.data.authors.join(', ')}</p>
-                <p class="text-sm text-neutral-500 italic" lang={publicationTextLanguage(pub.data.venue, lang)}>
-                  {pub.data.venue}
-                </p>
-                {pub.data.doi && (
-                  <a
-                    href={`https://doi.org/${pub.data.doi}`}
-                    class="text-sm text-brand-600 hover:underline"
-                  >
-                    doi:{pub.data.doi}
-                  </a>
-                )}
-                {pub.body?.trim() && (
-                  <div class="prose prose-sm prose-neutral mt-1 max-w-none">
-                    <Content />
+          <h3 class="mb-6 font-display text-3xl font-extrabold">
+            {t('careers.education')}（{countLabel(progressionCount)}）
+          </h3>
+          <div class="grid gap-10 md:grid-cols-2">
+            {
+              [
+                { label: t('careers.domestic'), entries: domesticProgressions },
+                { label: t('careers.overseas'), entries: overseasProgressions },
+              ].map(({ label, entries }) => (
+                <section>
+                  <h4 class="mb-5 border-b border-black/10 pb-3 font-display text-2xl font-extrabold">
+                    {label}（{countLabel(entries.length)}）
+                  </h4>
+                  <div class="space-y-6">
+                    {degreeGroups.map(({ key, label: degreeLabel }) => (
+                      <CareerList
+                        title={`${degreeLabel}（${countLabel(entries.filter(({ career }) => career.data.degree === key).length)}）`}
+                        entries={entries.filter(({ career }) => career.data.degree === key)}
+                        emptyText={t('careers.empty')}
+                        headingLevel={5}
+                        showEmpty={false}
+                      />
+                    ))}
                   </div>
-                )}
-              </li>
-            ))}
-          </ol>
+                </section>
+              ))
+            }
+          </div>
         </section>
-      ))
-    }
-  </div>
+      </section>
+
+      <section>
+        <CareerList
+          title={`${t('careers.employment')}（${countLabel(employmentOutcomes.length)}）`}
+          entries={employmentOutcomes}
+          emptyText={t('careers.empty')}
+        />
+      </section>
+    </div>
   </Container>
 </BaseLayout>
