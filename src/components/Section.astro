@@ -9,16 +9,16 @@ interface Props {
   id?: string;
   compact?: boolean;
 }
-const { title, lead, tone = 'white', id, compact = false } = Astro.props;
+const { title, lead, id, compact = false } = Astro.props;
 ---
 
 <section
   id={id}
-  class:list={[compact ? 'py-12 sm:py-24' : 'py-16 sm:py-24', tone === 'surface' ? 'bg-surface' : 'bg-white']}
+  class:list={[compact ? 'py-10 sm:py-16' : 'py-12 sm:py-20', 'bg-canvas']}
 >
   <Container>
     {title && <h2 class="section-title">{title}</h2>}
-    {lead && <p class="mx-auto mt-4 max-w-2xl text-center text-neutral-500">{lead}</p>}
+    {lead && <p class="mx-auto mt-4 max-w-2xl text-center text-slate">{lead}</p>}
     <div class:list={[title && (compact ? 'mt-8 sm:mt-16' : 'mt-12 sm:mt-16')]}>
       <slot />
     </div>

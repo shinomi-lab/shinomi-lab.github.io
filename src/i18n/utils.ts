@@ -30,7 +30,9 @@ export function switchLocalePath(pathname: string, to: Locale): string {
       break;
     }
   }
-  return localizePath(to, rest.replace(/^\//, ''));
+  const route = rest.replace(/^\//, '');
+  if (/^404(?:\.html)?\/?$/.test(route)) return localizePath(to);
+  return localizePath(to, route);
 }
 
 /** { ja, en } 形式のテキストから指定言語を取り出す。英語が無ければ日本語にフォールバック。 */

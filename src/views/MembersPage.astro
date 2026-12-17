@@ -1,7 +1,7 @@
 ---
+import Container from '../components/Container.astro';
 import MemberCard from '../components/MemberCard.astro';
 import PageHeader from '../components/PageHeader.astro';
-import Section from '../components/Section.astro';
 import { getLocale, useTranslations } from '../i18n/utils';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getMembers } from '../lib/content';
@@ -20,13 +20,18 @@ const groups = [
   <PageHeader title={t('nav.members')} />
   {
     groups.map((group, i) => (
-      <Section title={group.title} tone={i % 2 === 0 ? 'white' : 'surface'}>
-        <div class="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-4">
+      <section aria-labelledby={`member-group-${i}`} class="bg-canvas py-10 sm:py-16">
+        <Container>
+          <h2 id={`member-group-${i}`} class="mb-8 font-display text-left text-2xl font-bold tracking-tight text-ink sm:mb-10 sm:text-3xl">
+            {group.title}
+          </h2>
+        <div class="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
           {group.members.map((member) => (
             <MemberCard member={member} />
           ))}
         </div>
-      </Section>
+        </Container>
+      </section>
     ))
   }
 </BaseLayout>

@@ -11,16 +11,16 @@ const t = useTranslations(lang);
 
 <BaseLayout title={t('access.title')}>
   <PageHeader title={t('access.title')} />
-  <Container class="py-16 sm:py-24">
-  <dl class="grid gap-6 sm:grid-cols-[10rem_1fr]">
-    <dt class="font-display font-bold text-ink">{t('access.address')}</dt>
-    <dd>
+  <Container class="py-10 sm:py-16">
+  <dl class="grid max-w-3xl grid-cols-1 border-y border-rule sm:grid-cols-[10rem_1fr]">
+    <dt class="py-5 font-display font-bold text-ink sm:py-6">{t('access.address')}</dt>
+    <dd class="py-5 text-slate sm:py-6">
       {pick(siteConfig.affiliation, lang)}<br />
       {pick(siteConfig.address, lang)}
     </dd>
-    <dt class="font-display font-bold text-ink">{t('access.email')}</dt>
-    <dd>
-      <a href={`mailto:${siteConfig.email}`} class="text-brand-600 hover:underline">
+    <dt class="border-t border-rule py-5 font-display font-bold text-ink sm:mt-0 sm:py-6">{t('access.email')}</dt>
+    <dd class="border-t border-rule py-5 sm:py-6">
+      <a href={`mailto:${siteConfig.email}`} class="text-brand-700 underline decoration-transparent underline-offset-4 hover:decoration-current">
         {siteConfig.email}
       </a>
     </dd>
