@@ -17,42 +17,42 @@ const topics = await Promise.all(
 
 <BaseLayout title={t('nav.research')}>
   <PageHeader title={t('nav.research')} />
+  {topics.length === 0 && <Section><p class="border-y border-rule py-6 text-slate">{t('research.empty')}</p></Section>}
   {
     topics.map(({ topic, Content }, i) => (
       <Section tone={i % 2 === 0 ? 'white' : 'surface'} id={splitLocaleId(topic.id).slug}>
-        <div class="grid items-start gap-10 lg:grid-cols-2 lg:gap-16">
-          <div class:list={[i % 2 === 0 ? 'lg:col-start-2' : 'lg:col-start-1', 'lg:row-start-1']}>
-            <h2 class="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
-              {topic.data.title}
-            </h2>
-            <p class="mt-4 text-lg text-neutral-600">{topic.data.summary}</p>
-          </div>
-          <div
-            class:list={[
-              'aspect-[4/3] overflow-hidden rounded-sm bg-brand-900',
-              i % 2 === 0 ? 'lg:col-start-1' : 'lg:col-start-2',
-              'lg:row-span-2 lg:row-start-1',
-            ]}
-          >
+        <article class="research-topic grid items-start gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(20rem,.8fr)] lg:gap-14">
+          <div class="research-topic-image aspect-[4/3] overflow-hidden border border-rule bg-surface lg:sticky lg:top-28">
             {topic.data.image ? (
               <Image
                 src={topic.data.image}
                 alt=""
-                widths={[480, 960]}
-                sizes="(min-width: 1024px) 50vw, 100vw"
+                widths={[640, 960, 1280]}
+                sizes="(min-width: 1024px) 60vw, 100vw"
                 class="size-full object-cover"
               />
             ) : (
               <NetworkPattern seed={i + 11} nodes={26} class="size-full text-brand-300" />
             )}
           </div>
-          <div class:list={[i % 2 === 0 ? 'lg:col-start-2' : 'lg:col-start-1', 'lg:row-start-2']}>
-            <div class="prose prose-neutral mt-6 max-w-none">
+          <div class="research-topic-copy max-w-prose">
+            <h2 class="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
+              {topic.data.title}
+            </h2>
+            <p class="mt-4 text-lg leading-relaxed text-slate">{topic.data.summary}</p>
+            <div class="prose prose-neutral mt-8 max-w-none">
               <Content />
             </div>
           </div>
-        </div>
+        </article>
       </Section>
     ))
   }
 </BaseLayout>
+
+<style>
+  section[id] { scroll-margin-top: 7rem; }
+  @media (max-width: 1023px) {
+    .research-topic-copy { order: -1; }
+  }
+</style>

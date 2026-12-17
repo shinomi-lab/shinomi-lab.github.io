@@ -13,7 +13,7 @@ const news = await getNews(lang);
 
 <BaseLayout title={t('nav.news')}>
   <PageHeader title={t('nav.news')} />
-  <Container class="max-w-4xl py-16 sm:py-24">
+  <Container class="max-w-5xl py-10 sm:py-16">
     <NewsList entries={news} />
   </Container>
 </BaseLayout>

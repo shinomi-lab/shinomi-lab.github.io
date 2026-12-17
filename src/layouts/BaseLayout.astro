@@ -6,7 +6,6 @@ import Header from '../components/Header.astro';
 import { siteConfig } from '../config';
 import { locales } from '../i18n/ui';
 import { getLocale, pick, switchLocalePath, useTranslations } from '../i18n/utils';
-import '@fontsource-variable/montserrat';
 import '@fontsource-variable/noto-sans-jp';
 import '../styles/global.css';
 
@@ -14,12 +13,17 @@ interface Props {
   /** ページ固有のタイトル。省略するとサイト名のみ */
   title?: string;
   description?: string;
+  includeAlternateLocales?: boolean;
 }
 
 const lang = getLocale(Astro.currentLocale);
 const t = useTranslations(lang);
 const siteName = pick(siteConfig.name, lang);
-const { title, description = pick(siteConfig.description, lang) } = Astro.props;
+const {
+  title,
+  description = pick(siteConfig.description, lang),
+  includeAlternateLocales = true,
+} = Astro.props;
 const pageTitle = title ? `${title} | ${siteName}` : siteName;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const heroImages = import.meta.glob<{ default: ImageMetadata }>(
@@ -52,7 +56,7 @@ const socialImageAlt =
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     {
-      locales.map((l) => (
+      includeAlternateLocales && locales.map((l) => (
         <link
           rel="alternate"
           hreflang={l}
@@ -83,10 +87,7 @@ const socialImageAlt =
     <meta name="generator" content={Astro.generator} />
   </head>
   <body class="flex min-h-screen flex-col">
-    <a
-      href="#main-content"
-      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:text-ink focus:shadow-lg"
-    >
+    <a href="#main-content" class="skip-link">
       {t('a11y.skipToContent')}
     </a>
     <Header />

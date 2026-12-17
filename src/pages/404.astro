@@ -3,11 +3,13 @@ import Container from '../components/Container.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
-<BaseLayout title="404 Not Found">
-  <Container class="py-24 text-center sm:py-32">
-    <h1 class="font-display text-7xl font-extrabold text-brand-600">404</h1>
-    <p class="mt-6 text-neutral-600">お探しのページは見つかりませんでした。</p>
-    <p class="text-neutral-600" lang="en">The page you are looking for could not be found.</p>
-    <a href={import.meta.env.BASE_URL} class="btn-pill mt-10">ホーム / Home</a>
+<BaseLayout title="404 Not Found" includeAlternateLocales={false}>
+  <Container class="py-16 sm:py-24">
+    <section class="mx-auto max-w-2xl border-y border-rule py-10 sm:py-14" aria-labelledby="not-found-title">
+      <h1 id="not-found-title" class="font-display text-5xl font-extrabold tracking-tight text-ink sm:text-6xl">404</h1>
+      <p class="mt-4 leading-relaxed text-slate">お探しのページは見つかりませんでした。</p>
+      <p class="mt-1 leading-relaxed text-slate" lang="en">The page you are looking for could not be found.</p>
+      <a href={import.meta.env.BASE_URL} class="text-link mt-8">ホーム / Home <span aria-hidden="true">→</span></a>
+    </section>
   </Container>
 </BaseLayout>

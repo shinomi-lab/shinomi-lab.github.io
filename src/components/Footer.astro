@@ -16,10 +16,10 @@ const nav = [
 ];
 ---
 
-<footer class="bg-neutral-900 text-sm text-neutral-400">
+<footer class="border-t border-rule bg-canvas text-sm text-slate">
   <Container class="grid gap-10 py-14 md:grid-cols-[1.5fr_1fr]">
     <div>
-      <p class="font-display text-xl font-extrabold text-white">{pick(siteConfig.name, lang)}</p>
+      <p class="font-display text-xl font-extrabold text-ink">{pick(siteConfig.name, lang)}</p>
       <p class="mt-1">{pick(siteConfig.affiliation, lang)}</p>
       <p class="mt-4">{pick(siteConfig.address, lang)}</p>
     </div>
@@ -28,7 +28,7 @@ const nav = [
         {
           nav.map((item) => (
             <li>
-              <a href={item.href} class="font-display font-semibold text-neutral-200 hover:text-white">
+              <a href={item.href} class="font-display font-semibold text-ink underline decoration-transparent underline-offset-4 hover:text-brand-700 hover:decoration-current">
                 {item.label}
               </a>
             </li>
@@ -37,9 +37,9 @@ const nav = [
       </ul>
     </nav>
   </Container>
-  <div class="bg-black py-5">
+  <div class="border-t border-rule bg-canvas py-5">
     <Container class="text-xs">
-      &copy; {year} {pick(siteConfig.name, lang)}. {t('footer.copyright')}
+      &copy; {year}{' '}{pick(siteConfig.name, lang)}. {t('footer.copyright')}
     </Container>
   </div>
 </footer>
