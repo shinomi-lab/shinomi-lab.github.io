@@ -1,0 +1,8 @@
+name:
+  ja: 戸塚 健人
+  en: Kento Totsuka
+role: doctor
+photo: ./photos/totsuka-kento.jpg
+research:
+  ja: 数理モデリング、確率モデル（隠れマルコフモデル）、グラフ理論（フローネットワーク）、数理最適化、深層学習、バイオインフォマティクス
+  en: Mathematical modeling, probabilistic models (hidden Markov models), graph theory (flow networks), optimization, deep learning, and bioinformatics
