@@ -11,8 +11,7 @@ import { getMembers, getNews, getPublications, getResearch, splitLocaleId } from
 const lang = getLocale(Astro.currentLocale);
 const t = useTranslations(lang);
 const research = await getResearch(lang);
-const featured = research[0];
-const additionalTopics = research.slice(1);
+const hasMultipleTopics = research.length > 1;
 const { faculty } = await getMembers();
 const publications = (await getPublications()).slice(0, 3);
 const news = (await getNews(lang)).slice(0, 5);
@@ -36,47 +35,44 @@ const intro =
       </div>
       <figure class="lab-photo-frame">
         <Image src={photo} alt={lang === 'ja' ? '篠宮研究室のメンバー集合写真' : 'Shinomiya Laboratory members'} widths={[640, 960, 1280]} sizes="(min-width: 1024px) 48vw, 100vw" loading="eager" fetchpriority="high" class="lab-photo" />
-        <span class="hero-photo-rule" aria-hidden="true"></span>
       </figure>
     </div>
   </section>
 
   <div class="home-shell">
-    {featured && (
-      <section class="feature-section" aria-labelledby="research-heading">
-        <div class="section-heading">
+    {research.length > 0 && (
+      <section class="feature-section" aria-labelledby="research-heading" data-research-carousel={hasMultipleTopics ? '' : undefined}>
+        <div class="section-heading research-heading">
           <h2 id="research-heading">{t('home.research')}</h2>
+          {hasMultipleTopics && (
+            <div class="research-controls" data-carousel-controls hidden>
+              <button type="button" data-slide-step="-1" aria-controls="research-topics" aria-label={lang === 'ja' ? '前の研究テーマ' : 'Previous research topic'}><span aria-hidden="true">←</span></button>
+              <button type="button" data-slide-step="1" aria-controls="research-topics" aria-label={lang === 'ja' ? '次の研究テーマ' : 'Next research topic'}><span aria-hidden="true">→</span></button>
+            </div>
+          )}
         </div>
-        <a class="research-feature" href={`${localizePath(lang, 'research')}#${splitLocaleId(featured.id).slug}`}>
-          <div class="feature-copy">
-            <h3>{featured.data.title}</h3>
-            <p>{featured.data.summary}</p>
-            <span class="text-link">{lang === 'ja' ? '研究内容を見る' : 'Explore the research'} <span aria-hidden="true">→</span></span>
-          </div>
-          <div class="feature-image-wrap">
-            {featured.data.image ? <Image src={featured.data.image} alt="" widths={[720, 1080, 1440]} sizes="(min-width: 1024px) 48vw, 100vw" class="feature-image" /> : <div class="feature-image-placeholder" aria-hidden="true" />}
-          </div>
-        </a>
-        {additionalTopics.length > 0 && (
-          <ul class="additional-topics">
-            {additionalTopics.map((topic) => (
-              <li>
-                <a class:list={['topic-link', topic.data.image && 'topic-link-with-image']} href={`${localizePath(lang, 'research')}#${splitLocaleId(topic.id).slug}`}>
-                  {topic.data.image && <Image src={topic.data.image} alt="" widths={[240, 480]} sizes="(min-width: 768px) 160px, 30vw" class="additional-topic-image" />}
-                  <span class="additional-topic-copy">
-                    <span class="additional-topic-title">{topic.data.title}</span>
-                    <span class="additional-topic-summary">{topic.data.summary}</span>
-                  </span>
-                  <span class="additional-topic-arrow" aria-hidden="true">→</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        )}
+        <ul id="research-topics" class:list={['research-topics', hasMultipleTopics && 'research-topics-scroll']} role="list" tabindex={hasMultipleTopics ? 0 : undefined} aria-labelledby="research-heading">
+          {research.map((topic) => (
+            <li>
+              <a class:list={['research-feature', !topic.data.image && 'research-feature-text']} href={`${localizePath(lang, 'research')}#${splitLocaleId(topic.id).slug}`}>
+                <div class="feature-copy">
+                  <h3>{topic.data.title}</h3>
+                  <p>{topic.data.summary}</p>
+                  <span class="text-link">{lang === 'ja' ? '研究内容を見る' : 'Explore the research'} <span aria-hidden="true">→</span></span>
+                </div>
+                {topic.data.image && (
+                  <div class="feature-image-wrap">
+                    <Image src={topic.data.image} alt="" widths={[720, 1080, 1440]} sizes="(min-width: 1024px) 48vw, 100vw" class="feature-image" />
+                  </div>
+                )}
+              </a>
+            </li>
+          ))}
+        </ul>
         <a class="text-link research-index-link" href={localizePath(lang, 'research')}>{t('research.allTopics')} <span aria-hidden="true">→</span></a>
       </section>
     )}
-    {!featured && (
+    {research.length === 0 && (
       <section class="feature-section" aria-labelledby="research-heading">
         <div class="section-heading"><h2 id="research-heading">{t('home.research')}</h2></div>
         <p class="empty-state">{t('research.empty')}</p>
@@ -113,6 +109,43 @@ const intro =
   </div>
 </BaseLayout>
 
+<script>
+  const carousel = document.querySelector<HTMLElement>('[data-research-carousel]');
+  const track = carousel?.querySelector<HTMLElement>('.research-topics-scroll');
+  const controls = carousel?.querySelector<HTMLElement>('[data-carousel-controls]');
+
+  if (track && controls) {
+    const slides = Array.from(track.querySelectorAll<HTMLElement>('li'));
+    const buttons = controls.querySelectorAll<HTMLButtonElement>('button');
+    const slideOffset = (slide: HTMLElement) => slide.offsetLeft - slides[0].offsetLeft;
+    const currentIndex = () =>
+      slides.reduce((closest, slide, index) =>
+        Math.abs(slideOffset(slide) - track.scrollLeft) < Math.abs(slideOffset(slides[closest]) - track.scrollLeft)
+          ? index
+          : closest, 0);
+    const updateControls = () => {
+      const current = currentIndex();
+      buttons[0].setAttribute('aria-disabled', String(current === 0));
+      buttons[1].setAttribute('aria-disabled', String(current === slides.length - 1));
+    };
+    const move = (step: number) => {
+      const target = slides[currentIndex() + step];
+      if (target) track.scrollTo({ left: slideOffset(target) });
+    };
+    for (const button of buttons) {
+      button.addEventListener('click', () => move(Number(button.dataset.slideStep)));
+    }
+    track.addEventListener('scroll', updateControls, { passive: true });
+    track.addEventListener('keydown', (event) => {
+      if (event.target !== track || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
+      event.preventDefault();
+      move(event.key === 'ArrowRight' ? 1 : -1);
+    });
+    updateControls();
+    controls.hidden = false;
+  }
+</script>
+
 <style>
   .home-shell { --home-gutter: clamp(20px, 5vw, 64px); width: min(1280px, 100% - 2 * var(--home-gutter)); margin-inline: auto; }
   .home-hero { background: var(--color-canvas); color: var(--color-ink); }
@@ -122,14 +155,12 @@ const intro =
   .intro-copy h1 { margin: 0; color: var(--color-ink); font-size: clamp(36px, 5.1vw, 68px); font-weight: 700; line-height: 1.06; letter-spacing: -.055em; text-wrap: balance; }
   .intro-copy h1:lang(ja) { font-size: clamp(38px, 5.3vw, 70px); font-weight: 700; line-height: 1.25; letter-spacing: .015em; }
   .intro-text { max-width: 34em; margin: 24px 0 20px; color: var(--color-slate); font-size: clamp(16px, 1.5vw, 20px); line-height: 1.65; }
-  .text-link { display: inline-flex; gap: 10px; align-items: center; color: var(--color-brand-700); font-size: 14px; font-weight: 700; text-decoration: underline; text-decoration-color: var(--color-brand-300); text-underline-offset: 5px; }
-  .home-hero .text-link { color: var(--color-brand-700); text-decoration-color: var(--color-brand-300); }
-  .home-hero .text-link:hover { color: var(--color-brand-900); text-decoration-color: currentColor; }
+  .text-link { display: inline-flex; gap: 10px; align-items: center; color: var(--color-brand-700); font-size: 14px; font-weight: 700; text-decoration: none; border-bottom: 1px solid currentColor; padding-block: 4px; }
+  .home-hero .text-link:hover { color: var(--color-brand-900);  }
   .home-hero :where(a):focus { outline-color: var(--color-brand-700); }
-  .text-link:hover { color: var(--color-brand-900); text-decoration-color: currentColor; }
+  .text-link:hover { color: var(--color-brand-900);  }
   .lab-photo-frame { position: relative; margin: 0; padding: 10px; border: 1px solid var(--color-rule); background: var(--color-surface); }
   .lab-photo { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
-  .hero-photo-rule { position: absolute; z-index: 1; top: 28%; left: -65px; width: clamp(100px, 13vw, 180px); height: 2px; transform-origin: left center; background: var(--color-brand-600); }
   .feature-section, .editorial-section { padding-block: clamp(32px, 3vw, 40px); border-top: 1px solid var(--color-rule); }
   .section-heading { margin-bottom: 20px; }
   .section-heading .eyebrow { margin-bottom: 8px; }
@@ -143,17 +174,16 @@ const intro =
   .feature-copy h3 { margin: 0; font-size: clamp(24px, 3vw, 36px); line-height: 1.3; }
   .feature-copy > p { margin: 18px 0 24px; color: var(--color-slate); font-size: 16px; line-height: 1.7; }
   .feature-copy .text-link { align-self: flex-start; }
-  .feature-image-placeholder { width: 100%; height: 100%; background: var(--color-surface); }
-  .additional-topics { margin: 24px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--color-rule); }
-  .additional-topics li { border-bottom: 1px solid var(--color-rule); }
-  .additional-topics a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px; align-items: center; padding-block: 16px; color: inherit; text-decoration: none; }
-  .additional-topics .topic-link-with-image { grid-template-columns: 112px minmax(0, 1fr) auto; }
-  .additional-topic-image { display: block; width: 112px; aspect-ratio: 1; object-fit: cover; }
-  .additional-topic-copy { display: grid; gap: 4px; }
-  .additional-topic-title { font-weight: 700; line-height: 1.4; }
-  .additional-topic-summary { color: var(--color-slate); font-size: 14px; line-height: 1.55; }
-  .additional-topic-arrow { color: var(--color-brand-700); }
-  .additional-topics a:hover .additional-topic-title { color: var(--color-brand-900); text-decoration: underline; text-underline-offset: 4px; }
+  .research-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
+  .research-topics { list-style: none; margin: 0; padding: 0; }
+  .research-topics-scroll { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 100%; gap: 24px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; }
+  .research-topics-scroll > li { min-width: 0; scroll-snap-align: start; padding: 6px; }
+  .research-feature-text { grid-template-columns: minmax(0, 48rem); }
+  .research-controls:not([hidden]) { display: flex; gap: 8px; }
+  .research-controls button { width: 44px; height: 44px; border: 1px solid var(--color-brand-700); color: var(--color-brand-700); cursor: pointer; }
+  .research-controls button:not([aria-disabled="true"]):hover { color: var(--color-canvas); background: var(--color-brand-700); }
+  .research-controls button[aria-disabled="true"] { opacity: .45; cursor: default; }
+  .research-topics-scroll:focus { outline: 2px solid var(--color-brand-700); outline-offset: 3px; }
   .research-index-link { margin-top: 24px; }
   .empty-state { margin: 0; border-block: 1px solid var(--color-rule); padding-block: 20px; color: var(--color-slate); }
   .inline-heading { display: flex; align-items: end; justify-content: space-between; gap: 24px; }
@@ -162,8 +192,7 @@ const intro =
   .publications-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
   .news-section :global(.mx-auto) { max-width: none; }
   @media (max-width: 1023px) { .people-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  @media (max-width: 767px) { .intro-band { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-block: 32px; } .intro-copy, .lab-photo-frame { min-width: 0; } .hero-photo-rule { display: none; } .research-feature { grid-template-columns: minmax(0, 1fr); gap: 20px; } .feature-image-wrap { grid-column: 1; grid-row: 2; aspect-ratio: 4 / 3; } .feature-copy { grid-column: 1; grid-row: 1; min-width: 0; padding-block: 0; } .publications-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 639px) { .additional-topics .topic-link-with-image { grid-template-columns: 72px minmax(0, 1fr) auto; gap: 12px; } .additional-topics a { gap: 12px; } .additional-topic-image { width: 72px; } }
+  @media (max-width: 767px) { .intro-band { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-block: 32px; } .intro-copy, .lab-photo-frame { min-width: 0; } .research-feature { grid-template-columns: minmax(0, 1fr); gap: 20px; } .feature-image-wrap { grid-column: 1; grid-row: 2; aspect-ratio: 4 / 3; } .feature-copy { grid-column: 1; grid-row: 1; min-width: 0; padding-block: 0; } .publications-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 639px) { .people-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } .publications-grid { grid-template-columns: 1fr; } .inline-heading { align-items: start; flex-direction: column; gap: 16px; } }
-  @media (prefers-reduced-motion: reduce) { .feature-image { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .feature-image { transition: none; } .research-topics-scroll { scroll-behavior: auto; } }
 </style>
