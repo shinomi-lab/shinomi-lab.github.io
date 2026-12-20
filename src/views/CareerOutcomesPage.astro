@@ -1,0 +1,78 @@
+---
+import Container from '../components/Container.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Section from '../components/Section.astro';
+import { getLocale } from '../i18n/utils';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const lang = getLocale(Astro.currentLocale);
+const ja = lang === 'ja';
+const title = ja ? '進路・就職' : 'Career Outcomes';
+---
+
+<BaseLayout title={title}>
+  <PageHeader
+    title={title}
+    lead={ja
+      ? '修了後の進路に関する情報をご案内します。'
+      : 'An overview of post-graduation pathways.'}
+  />
+  <Section>
+    <Container class="py-10 sm:py-14">
+      <aside class="border-2 border-brand-600 bg-surface p-5 sm:p-7" aria-label={ja ? 'サンプルデータのお知らせ' : 'Sample data notice'}>
+        <p class="font-display text-sm font-extrabold uppercase tracking-wide text-brand-700">
+          {ja ? 'サンプル・デモデータ' : 'Sample / Demo Data'}
+        </p>
+        <p class="mt-2 max-w-3xl font-semibold leading-relaxed text-ink">
+          {ja
+            ? 'このページの数値、機関名、企業名はすべて架空の例です。篠宮研究室の実際の進路・就職実績を示すものではありません。'
+            : 'All figures, institution names, and employer names on this page are fictional examples. They do not represent actual Shinomiya Laboratory outcomes.'}
+        </p>
+      </aside>
+
+      <div class="mt-12 grid gap-12">
+        <section aria-labelledby="degree-counts">
+          <h2 id="degree-counts" class="font-display text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+            {ja ? '学位取得者数（例）' : 'Degree Counts (Illustrative)'}
+          </h2>
+          <p class="mt-2 text-sm text-slate">{ja ? '架空のサンプル値' : 'Fictional sample values'}</p>
+          <dl class="mt-5 grid gap-px border border-rule bg-rule sm:grid-cols-2">
+            <div class="bg-canvas p-5"><dt class="font-semibold text-slate">{ja ? '修士課程' : "Master's"}</dt><dd class="mt-2 font-display text-3xl font-extrabold text-ink">{ja ? '例: 3名' : 'Example: 3'}</dd></div>
+            <div class="bg-canvas p-5"><dt class="font-semibold text-slate">{ja ? '博士課程' : 'Doctoral'}</dt><dd class="mt-2 font-display text-3xl font-extrabold text-ink">{ja ? '例: 1名' : 'Example: 1'}</dd></div>
+          </dl>
+        </section>
+
+        <section aria-labelledby="further-study">
+          <h2 id="further-study" class="font-display text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+            {ja ? '進学先' : 'Further Study'}
+          </h2>
+          <div class="mt-5 grid gap-8 border-t border-rule pt-6 sm:grid-cols-2">
+            <div>
+              <h3 class="font-display text-lg font-bold text-ink">{ja ? '国内' : 'Japan'}</h3>
+              <ul class="mt-3 list-inside list-disc space-y-2 text-slate">
+                <li>{ja ? '例：サンプル大学（架空）' : 'Example: Sample University (fictional)'}</li>
+                <li>{ja ? '例：架空工科大学' : 'Example: Fictional Institute of Technology'}</li>
+              </ul>
+            </div>
+            <div>
+              <h3 class="font-display text-lg font-bold text-ink">{ja ? '海外' : 'International'}</h3>
+              <ul class="mt-3 list-inside list-disc space-y-2 text-slate">
+                <li>{ja ? '例：デモ大学（架空）' : 'Example: Demo University (fictional)'}</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="employment-destinations">
+          <h2 id="employment-destinations" class="font-display text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+            {ja ? '就職先' : 'Employment Destinations'}
+          </h2>
+          <ul class="mt-5 grid gap-px border border-rule bg-rule sm:grid-cols-2">
+            <li class="bg-canvas p-5 text-slate">{ja ? '例：サンプル・テクノロジー株式会社（架空）' : 'Example: Sample Technology Inc. (fictional)'}</li>
+            <li class="bg-canvas p-5 text-slate">{ja ? '例：デモ・リサーチ合同会社（架空）' : 'Example: Demo Research LLC (fictional)'}</li>
+          </ul>
+        </section>
+      </div>
+    </Container>
+  </Section>
+</BaseLayout>
