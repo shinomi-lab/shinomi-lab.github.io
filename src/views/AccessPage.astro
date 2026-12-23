@@ -7,6 +7,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 const lang = getLocale(Astro.currentLocale);
 const t = useTranslations(lang);
+const mapAddress = encodeURIComponent(siteConfig.address.en);
+const mapEmbedUrl = `https://maps.google.com/maps?output=embed&q=${mapAddress}`;
+const mapUrl = `https://www.google.com/maps/search/?api=1&query=${mapAddress}`;
 ---
 
 <BaseLayout title={t('access.title')}>
@@ -25,5 +28,21 @@ const t = useTranslations(lang);
       </a>
     </dd>
   </dl>
+  <section class="mt-10 max-w-5xl" aria-labelledby="access-map-heading">
+    <h2 id="access-map-heading" class="mb-4 font-display text-xl font-bold text-ink sm:text-2xl">{t('access.map')}</h2>
+    <iframe
+      class="aspect-[4/3] w-full border border-rule bg-surface sm:aspect-video"
+      src={mapEmbedUrl}
+      title={t('access.mapFrameTitle')}
+      loading="lazy"
+      referrerpolicy="strict-origin-when-cross-origin"
+      allowfullscreen
+    ></iframe>
+    <p class="mt-3">
+      <a href={mapUrl} class="font-semibold text-brand-700 underline underline-offset-4 hover:text-brand-800">
+        {t('access.openMap')}
+      </a>
+    </p>
+  </section>
   </Container>
 </BaseLayout>
