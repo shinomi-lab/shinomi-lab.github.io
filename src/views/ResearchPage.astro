@@ -17,42 +17,164 @@ const topics = await Promise.all(
 
 <BaseLayout title={t('nav.research')}>
   <PageHeader title={t('nav.research')} />
-  {topics.length === 0 && <Section><p class="border-y border-rule py-6 text-slate">{t('research.empty')}</p></Section>}
-  {
-    topics.map(({ topic, Content }, i) => (
-      <Section tone={i % 2 === 0 ? 'white' : 'surface'} id={splitLocaleId(topic.id).slug}>
-        <article class="research-topic grid items-start gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(20rem,.8fr)] lg:gap-14">
-          <div class="research-topic-image aspect-[4/3] overflow-hidden border border-rule bg-surface lg:sticky lg:top-28">
-            {topic.data.image ? (
-              <Image
-                src={topic.data.image}
-                alt=""
-                widths={[640, 960, 1280]}
-                sizes="(min-width: 1024px) 60vw, 100vw"
-                class="size-full object-cover"
-              />
-            ) : (
-              <NetworkPattern seed={i + 11} nodes={26} class="size-full text-brand-300" />
-            )}
+  {topics.length === 0 ? (
+    <Section><p class="border-y border-rule py-6 text-slate">{t('research.empty')}</p></Section>
+  ) : (
+    <Section compact>
+      <nav class="research-index" aria-label={t('research.index')}>
+        <ol>
+          {topics.map(({ topic }, i) => {
+            const slug = splitLocaleId(topic.id).slug;
+            return (
+              <li>
+                <a href={`#${slug}`} data-topic-index={i} aria-current={i === 0 ? 'location' : undefined}>
+                  <span class="research-index-number">{String(i + 1).padStart(2, '0')}</span>
+                  <span>{topic.data.title}</span>
+                </a>
+              </li>
+            );
+          })}
+        </ol>
+      </nav>
+
+      <div class="research-carousel" data-research-carousel>
+        {topics.length > 1 && (
+          <div class="research-carousel-controls" data-carousel-controls hidden>
+            <button type="button" data-slide-step="-1" aria-controls="research-topics" aria-label={t('research.previous')}>
+              <span aria-hidden="true">←</span>
+            </button>
+            <button type="button" data-slide-step="1" aria-controls="research-topics" aria-label={t('research.next')}>
+              <span aria-hidden="true">→</span>
+            </button>
           </div>
-          <div class="research-topic-copy max-w-prose">
-            <h2 class="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
-              {topic.data.title}
-            </h2>
-            <p class="mt-4 text-lg leading-relaxed text-slate">{topic.data.summary}</p>
-            <div class="prose prose-neutral mt-8 max-w-none">
-              <Content />
-            </div>
-          </div>
-        </article>
-      </Section>
-    ))
-  }
+        )}
+        <ol id="research-topics" class="research-topics-scroll" role="list" tabindex={topics.length > 1 ? 0 : undefined} aria-label={t('research.index')}>
+          {topics.map(({ topic, Content }, i) => {
+            const slug = splitLocaleId(topic.id).slug;
+            return (
+              <li data-topic-slide data-topic-index={i}>
+                <article id={slug} class="research-topic grid items-start gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(20rem,.8fr)] lg:gap-14" aria-labelledby={`research-heading-${slug}`}>
+                  <div class="research-topic-image aspect-[4/3] overflow-hidden border border-rule bg-surface lg:sticky lg:top-28">
+                    {topic.data.image ? (
+                      <Image
+                        src={topic.data.image}
+                        alt=""
+                        widths={[640, 960, 1280]}
+                        sizes="(min-width: 1024px) 60vw, 100vw"
+                        class="size-full object-cover"
+                      />
+                    ) : (
+                      <NetworkPattern seed={i + 11} nodes={26} class="size-full text-brand-300" />
+                    )}
+                  </div>
+                  <div class="research-topic-copy max-w-prose">
+                    <h2 id={`research-heading-${slug}`} class="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
+                      {topic.data.title}
+                    </h2>
+                    <p class="mt-4 text-lg leading-relaxed text-slate">{topic.data.summary}</p>
+                    <div class="prose prose-neutral mt-8 max-w-none">
+                      <Content />
+                    </div>
+                  </div>
+                </article>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    </Section>
+  )}
 </BaseLayout>
 
-<style>
-  section[id] { scroll-margin-top: 7rem; }
-  @media (max-width: 1023px) {
-    .research-topic-copy { order: -1; }
+<script>
+  const carousel = document.querySelector<HTMLElement>('[data-research-carousel]');
+  const track = carousel?.querySelector<HTMLElement>('.research-topics-scroll');
+  const controls = carousel?.querySelector<HTMLElement>('[data-carousel-controls]');
+  const index = document.querySelector<HTMLElement>('.research-index');
+
+  if (carousel && track && controls && index) {
+    const slides = Array.from(track.querySelectorAll<HTMLElement>('[data-topic-slide]'));
+    const links = Array.from(index.querySelectorAll<HTMLAnchorElement>('a[data-topic-index]'));
+    const buttons = Array.from(controls.querySelectorAll<HTMLButtonElement>('button'));
+    const slideOffset = (slide: HTMLElement) => slide.offsetLeft - slides[0].offsetLeft;
+    const currentIndex = () =>
+      slides.reduce(
+        (closest, slide, i) =>
+          Math.abs(slideOffset(slide) - track.scrollLeft) < Math.abs(slideOffset(slides[closest]) - track.scrollLeft)
+            ? i
+            : closest,
+        0,
+      );
+    const updateControls = () => {
+      const current = currentIndex();
+      buttons[0].setAttribute('aria-disabled', String(current === 0));
+      buttons[1].setAttribute('aria-disabled', String(current === slides.length - 1));
+      links.forEach((link, i) => {
+        if (i === current) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      });
+    };
+    const moveTo = (targetIndex: number, behavior: ScrollBehavior = 'smooth') => {
+      const target = slides[targetIndex];
+      if (!target) return;
+      track.scrollTo({ left: slideOffset(target), behavior });
+      history.replaceState(null, '', `#${target.querySelector<HTMLElement>('[id]')?.id ?? ''}`);
+    };
+    const move = (step: number) => moveTo(currentIndex() + step);
+
+    for (const button of buttons) {
+      button.addEventListener('click', () => move(Number(button.dataset.slideStep)));
+    }
+    index.addEventListener('click', (event) => {
+      const link = (event.target as Element).closest<HTMLAnchorElement>('a[data-topic-index]');
+      const targetIndex = Number(link?.dataset.topicIndex);
+      if (!link || !Number.isInteger(targetIndex)) return;
+      event.preventDefault();
+      moveTo(targetIndex);
+    });
+    track.addEventListener('scroll', updateControls, { passive: true });
+    track.addEventListener('keydown', (event) => {
+      if (event.target !== track || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
+      event.preventDefault();
+      move(event.key === 'ArrowRight' ? 1 : -1);
+    });
+
+    const hash = decodeURIComponent(window.location.hash.slice(1));
+    const initialTarget = slides.find((slide) => slide.querySelector<HTMLElement>('[id]')?.id === hash);
+    if (initialTarget) moveTo(slides.indexOf(initialTarget), 'instant');
+    updateControls();
+    controls.hidden = false;
+    const updateVisibility = () => {
+      const bounds = track.getBoundingClientRect();
+      controls.hidden = !(bounds.top < innerHeight / 2 && bounds.bottom > innerHeight / 2);
+    };
+    window.addEventListener('scroll', updateVisibility, { passive: true });
+    window.addEventListener('resize', updateVisibility);
+    updateVisibility();
   }
+</script>
+
+<style>
+  .research-index { margin-bottom: 28px; }
+  .research-index ol { display: flex; overflow-x: auto; margin: 0; padding: 0; list-style: none; border-block: 1px solid var(--color-rule); scrollbar-width: thin; }
+  .research-index li { flex: 0 0 auto; max-width: min(26rem, 78vw); }
+  .research-index a { display: flex; min-height: 64px; align-items: center; gap: 12px; border-bottom: 2px solid transparent; padding: 12px 18px 12px 0; color: var(--color-slate); font-size: 14px; font-weight: 700; text-decoration: none; }
+  .research-index a:hover, .research-index a[aria-current='location'] { color: var(--color-brand-700); border-bottom-color: var(--color-brand-600); }
+  .research-index-number { color: var(--color-brand-600); font-family: var(--font-display); font-size: 12px; letter-spacing: .06em; }
+  .research-carousel { position: relative; margin-inline: calc(clamp(20px, 5vw, 64px) * -1); }
+  .research-topics-scroll { display: grid; grid-auto-columns: 100%; grid-auto-flow: column; gap: 0; overflow-x: auto; margin: 0; padding: 0; list-style: none; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; }
+  .research-topics-scroll::-webkit-scrollbar { display: none; }
+  .research-topics-scroll > li { min-width: 0; padding-inline: clamp(64px, 6vw, 80px); scroll-snap-align: start; }
+  .research-topic { min-width: 0; }
+  .research-topic-image { min-width: 0; }
+  .research-topic-copy { min-width: 0; }
+  .research-topic[id] { scroll-margin-top: 7rem; }
+  .research-carousel-controls { position: fixed; z-index: 20; inset-inline: 8px; inset-block-start: 50%; display: flex; align-items: center; justify-content: space-between; transform: translateY(-50%); pointer-events: none; }
+  .research-carousel-controls button { display: grid; width: 42px; height: 42px; place-items: center; border: 1px solid var(--color-brand-700); background: var(--color-canvas); color: var(--color-brand-700); font-size: 22px; line-height: 1; cursor: pointer; pointer-events: auto; }
+  .research-carousel-controls button:not([aria-disabled='true']):hover { background: var(--color-brand-700); color: var(--color-canvas); }
+  .research-carousel-controls button[aria-disabled='true'] { opacity: .4; cursor: default; }
+  .research-carousel-controls button:focus-visible { outline: 2px solid var(--color-brand-700); outline-offset: 3px; }
+  .research-topics-scroll:focus-visible { outline: 2px solid var(--color-brand-700); outline-offset: 3px; }
+  @media (max-width: 1023px) { .research-topic-copy { order: -1; } }
+  @media (prefers-reduced-motion: reduce) { .research-topics-scroll { scroll-behavior: auto; } }
 </style>
