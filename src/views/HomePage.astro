@@ -44,31 +44,33 @@ const intro =
       <section class="feature-section" aria-labelledby="research-heading" data-research-carousel={hasMultipleTopics ? '' : undefined}>
         <div class="section-heading research-heading">
           <h2 id="research-heading">{t('home.research')}</h2>
+        </div>
+        <div class="research-carousel">
           {hasMultipleTopics && (
             <div class="research-controls" data-carousel-controls hidden>
-              <button type="button" data-slide-step="-1" aria-controls="research-topics" aria-label={lang === 'ja' ? '前の研究テーマ' : 'Previous research topic'}><span aria-hidden="true">←</span></button>
-              <button type="button" data-slide-step="1" aria-controls="research-topics" aria-label={lang === 'ja' ? '次の研究テーマ' : 'Next research topic'}><span aria-hidden="true">→</span></button>
+              <button type="button" data-slide-step="-1" aria-controls="research-topics" aria-label={t('research.previous')}><span aria-hidden="true">←</span></button>
+              <button type="button" data-slide-step="1" aria-controls="research-topics" aria-label={t('research.next')}><span aria-hidden="true">→</span></button>
             </div>
           )}
-        </div>
-        <ul id="research-topics" class:list={['research-topics', hasMultipleTopics && 'research-topics-scroll']} role="list" tabindex={hasMultipleTopics ? 0 : undefined} aria-labelledby="research-heading">
-          {research.map((topic) => (
-            <li>
-              <a class:list={['research-feature', !topic.data.image && 'research-feature-text']} href={`${localizePath(lang, 'research')}#${splitLocaleId(topic.id).slug}`}>
-                <div class="feature-copy">
-                  <h3>{topic.data.title}</h3>
-                  <p>{topic.data.summary}</p>
-                  <span class="text-link">{lang === 'ja' ? '研究内容を見る' : 'Explore the research'} <span aria-hidden="true">→</span></span>
-                </div>
-                {topic.data.image && (
-                  <div class="feature-image-wrap">
-                    <Image src={topic.data.image} alt="" widths={[720, 1080, 1440]} sizes="(min-width: 1024px) 48vw, 100vw" class="feature-image" />
+          <ul id="research-topics" class:list={['research-topics', hasMultipleTopics && 'research-topics-scroll']} role="list" tabindex={hasMultipleTopics ? 0 : undefined} aria-labelledby="research-heading">
+            {research.map((topic) => (
+              <li>
+                <a class:list={['research-feature', !topic.data.image && 'research-feature-text']} href={`${localizePath(lang, 'research')}#${splitLocaleId(topic.id).slug}`}>
+                  <div class="feature-copy">
+                    <h3>{topic.data.title}</h3>
+                    <p>{topic.data.summary}</p>
+                    <span class="text-link">{lang === 'ja' ? '研究内容を見る' : 'Explore the research'} <span aria-hidden="true">→</span></span>
                   </div>
-                )}
-              </a>
-            </li>
-          ))}
-        </ul>
+                  {topic.data.image && (
+                    <div class="feature-image-wrap">
+                      <Image src={topic.data.image} alt="" widths={[720, 1080, 1440]} sizes="(min-width: 1024px) 48vw, 100vw" class="feature-image" />
+                    </div>
+                  )}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
         <a class="text-link research-index-link" href={localizePath(lang, 'research')}>{t('research.allTopics')} <span aria-hidden="true">→</span></a>
       </section>
     )}
@@ -143,6 +145,13 @@ const intro =
     });
     updateControls();
     controls.hidden = false;
+    const updateVisibility = () => {
+      const bounds = track.getBoundingClientRect();
+      controls.hidden = !(bounds.top < innerHeight / 2 && bounds.bottom > innerHeight / 2);
+    };
+    window.addEventListener('scroll', updateVisibility, { passive: true });
+    window.addEventListener('resize', updateVisibility);
+    updateVisibility();
   }
 </script>
 
@@ -166,7 +175,7 @@ const intro =
   .section-heading .eyebrow { margin-bottom: 8px; }
   .section-heading h2 { margin: 0; font-size: clamp(28px, 4vw, 40px); line-height: 1.2; letter-spacing: -.035em; }
   .section-heading h2:lang(ja) { line-height: 1.35; letter-spacing: .025em; }
-  .research-feature { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); align-items: start; gap: clamp(24px, 4vw, 48px); color: inherit; text-decoration: none; }
+  .research-feature { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); align-items: center; gap: clamp(24px, 4vw, 48px); color: inherit; text-decoration: none; }
   .feature-image-wrap { grid-column: 2; grid-row: 1; overflow: hidden; aspect-ratio: 4 / 3; background: var(--color-surface); }
   .feature-image { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease; }
   .research-feature:hover .feature-image { transform: scale(1.025); }
@@ -176,14 +185,16 @@ const intro =
   .feature-copy .text-link { align-self: flex-start; }
   .research-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
   .research-topics { list-style: none; margin: 0; padding: 0; }
-  .research-topics-scroll { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 100%; gap: 24px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; }
-  .research-topics-scroll > li { min-width: 0; scroll-snap-align: start; padding: 6px; }
+  .research-carousel { position: relative; margin-inline: calc(var(--home-gutter) * -.5); }
+  .research-topics-scroll { display: grid; grid-auto-flow: column; grid-auto-columns: 100%; gap: 0; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; }
+  .research-topics-scroll::-webkit-scrollbar { display: none; }
+  .research-topics-scroll > li { min-width: 0; scroll-snap-align: start; padding: 6px max(var(--home-gutter), 64px); }
   .research-feature-text { grid-template-columns: minmax(0, 48rem); }
-  .research-controls:not([hidden]) { display: flex; gap: 8px; }
-  .research-controls button { width: 44px; height: 44px; border: 1px solid var(--color-brand-700); color: var(--color-brand-700); cursor: pointer; }
+  .research-controls:not([hidden]) { position: fixed; z-index: 20; inset-inline: clamp(12px, 3.6vw, 52px); inset-block-start: 50%; display: flex; align-items: center; justify-content: space-between; transform: translateY(-50%); pointer-events: none; }
+  .research-controls button { display: grid; width: 42px; height: 42px; place-items: center; border: 1px solid var(--color-brand-700); background: var(--color-canvas); color: var(--color-brand-700); font-size: 22px; line-height: 1; cursor: pointer; pointer-events: auto; }
   .research-controls button:not([aria-disabled="true"]):hover { color: var(--color-canvas); background: var(--color-brand-700); }
   .research-controls button[aria-disabled="true"] { opacity: .45; cursor: default; }
-  .research-topics-scroll:focus { outline: 2px solid var(--color-brand-700); outline-offset: 3px; }
+  .research-controls button:focus-visible, .research-topics-scroll:focus-visible { outline: 2px solid var(--color-brand-700); outline-offset: 3px; }
   .research-index-link { margin-top: 24px; }
   .empty-state { margin: 0; border-block: 1px solid var(--color-rule); padding-block: 20px; color: var(--color-slate); }
   .inline-heading { display: flex; align-items: end; justify-content: space-between; gap: 24px; }
@@ -191,6 +202,7 @@ const intro =
   .people-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
   .publications-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
   .news-section :global(.mx-auto) { max-width: none; }
+  @media (max-width: 899px) { .research-feature { grid-template-columns: minmax(0, 1fr); align-items: start; gap: 20px; } .feature-image-wrap { grid-column: 1; grid-row: 2; aspect-ratio: 4 / 3; } .feature-copy { grid-column: 1; grid-row: 1; min-width: 0; padding-block: 0; } }
   @media (max-width: 1023px) { .people-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (max-width: 767px) { .intro-band { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-block: 32px; } .intro-copy, .lab-photo-frame { min-width: 0; } .research-feature { grid-template-columns: minmax(0, 1fr); gap: 20px; } .feature-image-wrap { grid-column: 1; grid-row: 2; aspect-ratio: 4 / 3; } .feature-copy { grid-column: 1; grid-row: 1; min-width: 0; padding-block: 0; } .publications-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 639px) { .people-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } .publications-grid { grid-template-columns: 1fr; } .inline-heading { align-items: start; flex-direction: column; gap: 16px; } }
