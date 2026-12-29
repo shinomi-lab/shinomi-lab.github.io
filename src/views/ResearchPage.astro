@@ -96,6 +96,7 @@ const topics = await Promise.all(
     const slides = Array.from(track.querySelectorAll<HTMLElement>('[data-topic-slide]'));
     const links = Array.from(index.querySelectorAll<HTMLAnchorElement>('a[data-topic-index]'));
     const buttons = Array.from(controls.querySelectorAll<HTMLButtonElement>('button'));
+    let heightTimer = 0;
     const slideOffset = (slide: HTMLElement) => slide.offsetLeft - slides[0].offsetLeft;
     const currentIndex = () =>
       slides.reduce(
@@ -121,6 +122,14 @@ const topics = await Promise.all(
       history.replaceState(null, '', `#${target.querySelector<HTMLElement>('[id]')?.id ?? ''}`);
     };
     const move = (step: number) => moveTo(currentIndex() + step);
+    const updateTrackHeight = () => {
+      const slide = slides[currentIndex()];
+      if (slide) track.style.height = `${slide.scrollHeight}px`;
+    };
+    const scheduleTrackHeight = () => {
+      window.clearTimeout(heightTimer);
+      heightTimer = window.setTimeout(updateTrackHeight, 180);
+    };
 
     for (const button of buttons) {
       button.addEventListener('click', () => move(Number(button.dataset.slideStep)));
@@ -132,7 +141,10 @@ const topics = await Promise.all(
       event.preventDefault();
       moveTo(targetIndex);
     });
-    track.addEventListener('scroll', updateControls, { passive: true });
+    track.addEventListener('scroll', () => {
+      updateControls();
+      scheduleTrackHeight();
+    }, { passive: true });
     track.addEventListener('keydown', (event) => {
       if (event.target !== track || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
       event.preventDefault();
@@ -143,13 +155,17 @@ const topics = await Promise.all(
     const initialTarget = slides.find((slide) => slide.querySelector<HTMLElement>('[id]')?.id === hash);
     if (initialTarget) moveTo(slides.indexOf(initialTarget), 'instant');
     updateControls();
+    updateTrackHeight();
     controls.hidden = false;
     const updateVisibility = () => {
       const bounds = track.getBoundingClientRect();
       controls.hidden = !(bounds.top < innerHeight / 2 && bounds.bottom > innerHeight / 2);
     };
     window.addEventListener('scroll', updateVisibility, { passive: true });
-    window.addEventListener('resize', updateVisibility);
+    window.addEventListener('resize', () => {
+      updateTrackHeight();
+      updateVisibility();
+    });
     updateVisibility();
   }
 </script>
@@ -162,7 +178,7 @@ const topics = await Promise.all(
   .research-index a:hover, .research-index a[aria-current='location'] { color: var(--color-brand-700); border-bottom-color: var(--color-brand-600); }
   .research-index-number { color: var(--color-brand-600); font-family: var(--font-display); font-size: 12px; letter-spacing: .06em; }
   .research-carousel { position: relative; margin-inline: calc(clamp(20px, 5vw, 64px) * -1); }
-  .research-topics-scroll { display: grid; grid-auto-columns: 100%; grid-auto-flow: column; gap: 0; overflow-x: auto; margin: 0; padding: 0; list-style: none; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; }
+  .research-topics-scroll { display: grid; grid-auto-columns: 100%; grid-auto-flow: column; grid-template-rows: minmax(0, 1fr); align-items: start; gap: 0; overflow-x: auto; overflow-y: hidden; margin: 0; padding: 0; list-style: none; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; }
   .research-topics-scroll::-webkit-scrollbar { display: none; }
   .research-topics-scroll > li { min-width: 0; padding-inline: clamp(64px, 6vw, 80px); scroll-snap-align: start; }
   .research-topic { min-width: 0; }
