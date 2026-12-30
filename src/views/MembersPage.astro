@@ -20,16 +20,16 @@ const groups = [
   <PageHeader title={t('nav.members')} />
   {
     groups.map((group, i) => (
-      <section aria-labelledby={`member-group-${i}`} class="bg-canvas py-10 sm:py-16">
+      <section aria-labelledby={`member-group-${i}`} class="bg-canvas py-8 sm:py-16">
         <Container>
-          <h2 id={`member-group-${i}`} class="mb-8 font-display text-left text-2xl font-bold tracking-tight text-ink sm:mb-10 sm:text-3xl">
+          <h2 id={`member-group-${i}`} class="mb-6 font-display text-left text-2xl font-bold tracking-tight text-ink sm:mb-10 sm:text-3xl">
             {group.title}
           </h2>
-        <div class="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-          {group.members.map((member) => (
-            <MemberCard member={member} />
-          ))}
-        </div>
+          <div class="grid grid-cols-1 gap-x-6 gap-y-6 sm:grid-cols-2 sm:gap-y-10 lg:grid-cols-4">
+            {group.members.map((member) => (
+              <MemberCard member={member} />
+            ))}
+          </div>
         </Container>
       </section>
     ))
