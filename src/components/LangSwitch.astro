@@ -11,7 +11,7 @@ const t = useTranslations(lang);
   {
     locales.map((l) =>
       l === lang ? (
-        <span class="font-display font-bold text-ink" aria-current="true">
+        <span class="font-display font-bold text-ink whitespace-nowrap [writing-mode:horizontal-tb]" aria-current="true">
           {localeLabels[l]}
         </span>
       ) : (
@@ -19,7 +19,7 @@ const t = useTranslations(lang);
           href={switchLocalePath(Astro.url.pathname, l)}
           hreflang={l}
           lang={l}
-          class="font-display font-semibold text-slate hover:text-brand-700"
+          class="font-display font-semibold text-slate hover:text-brand-700 whitespace-nowrap [writing-mode:horizontal-tb]"
         >
           {localeLabels[l]}
         </a>
