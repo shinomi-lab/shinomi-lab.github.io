@@ -8,8 +8,17 @@ interface Props {
   member: CollectionEntry<'members'>;
 }
 const { member } = Astro.props;
-const { name, role, photo, research, links, enrolledYear, graduatedYear, academicStageOverride } =
-  member.data;
+const {
+  name,
+  role,
+  photo,
+  research,
+  links,
+  enrolledYear,
+  labJoinedYear,
+  graduatedYear,
+  academicStageOverride,
+} = member.data;
 const lang = getLocale(Astro.currentLocale);
 const displayName = pick(name, lang);
 const now = new Date();
@@ -63,7 +72,7 @@ const stageLabel =
     <h3 class="font-display text-base font-bold leading-snug sm:mt-4 sm:text-lg">{displayName}</h3>
     <p class="mt-1 font-display text-xs font-bold tracking-wider text-brand-700 uppercase">
       {stageLabel ?? roleLabels[role][lang]}
-      {graduatedYear !== undefined && ` · ${enrolledYear ?? ''}–${graduatedYear}`}
+      {graduatedYear !== undefined && ` · ${labJoinedYear ?? enrolledYear ?? ''}–${graduatedYear}`}
     </p>
     {research && <p class="mt-2 text-sm leading-relaxed text-slate">{pick(research, lang)}</p>}
     {
