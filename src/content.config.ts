@@ -29,8 +29,16 @@ const members = defineCollection({
       ]),
       /** 入学（着任）年度。教員など不明な場合は省略可 */
       enrolledYear: z.number().int().optional(),
+      /** 研究室に加入した年度。卒業生の在籍期間表示に使用 */
+      labJoinedYear: z.number().int().optional(),
       /** 卒業（離任）年度。在籍中は書かない */
       graduatedYear: z.number().int().optional(),
+      academicStageOverride: z
+        .object({
+          academicYear: z.number().int(),
+          stage: z.number().int().min(1).max(99),
+        })
+        .optional(),
       photo: image().optional(),
       research: localizedText.optional(),
       links: z.array(z.object({ label: z.string(), url: webUrl })).default([]),

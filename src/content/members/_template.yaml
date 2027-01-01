@@ -6,7 +6,8 @@ name:
 # professor / associate-professor / assistant-professor / researcher / staff / doctor / master / bachelor
 role: master
 enrolledYear: 2026 # 入学（着任）年度。教員など不明な場合は省略可
-# graduatedYear: 2028 # 卒業したらコメントを外して年度を書く → 卒業生欄に移動する
+# labJoinedYear: 2026 # その人が研究室に加入した年度。卒業生の在籍期間表示に使用
+# graduatedYear: 2028 # 研究室を離れた（卒業した）ことが確認できたら年度を書く → 卒業生欄に移動する
 research: # 任意
   ja: 研究テーマ
   en: Research topic

@@ -8,9 +8,43 @@ interface Props {
   member: CollectionEntry<'members'>;
 }
 const { member } = Astro.props;
-const { name, role, photo, research, links, enrolledYear, graduatedYear } = member.data;
+const {
+  name,
+  role,
+  photo,
+  research,
+  links,
+  enrolledYear,
+  labJoinedYear,
+  graduatedYear,
+  academicStageOverride,
+} = member.data;
 const lang = getLocale(Astro.currentLocale);
 const displayName = pick(name, lang);
+const now = new Date();
+const currentAcademicYear =
+  Number(
+    new Intl.DateTimeFormat('en', { timeZone: 'Asia/Tokyo', year: 'numeric', month: 'numeric' })
+      .formatToParts(now)
+      .find((part) => part.type === 'year')?.value,
+  ) -
+  (Number(
+    new Intl.DateTimeFormat('en', { timeZone: 'Asia/Tokyo', month: 'numeric' })
+      .formatToParts(now)
+      .find((part) => part.type === 'month')?.value,
+  ) < 4
+    ? 1
+    : 0);
+const stageNumber =
+  academicStageOverride?.academicYear === currentAcademicYear
+    ? academicStageOverride.stage
+    : enrolledYear !== undefined && currentAcademicYear >= enrolledYear
+      ? currentAcademicYear - enrolledYear + 1
+      : undefined;
+const stageLabel =
+  stageNumber !== undefined && stageNumber > 0 && (role === 'doctor' || role === 'master')
+    ? `${role === 'doctor' ? 'D' : 'M'}${stageNumber}`
+    : undefined;
 ---
 
 <article class="group flex gap-4 border-t border-rule pt-4 sm:block">
@@ -37,8 +71,8 @@ const displayName = pick(name, lang);
   <div class="min-w-0">
     <h3 class="font-display text-base font-bold leading-snug sm:mt-4 sm:text-lg">{displayName}</h3>
     <p class="mt-1 font-display text-xs font-bold tracking-wider text-brand-700 uppercase">
-      {roleLabels[role][lang]}
-      {graduatedYear !== undefined && ` · ${enrolledYear ?? ''}–${graduatedYear}`}
+      {stageLabel ?? roleLabels[role][lang]}
+      {graduatedYear !== undefined && ` · ${labJoinedYear ?? enrolledYear ?? ''}–${graduatedYear}`}
     </p>
     {research && <p class="mt-2 text-sm leading-relaxed text-slate">{pick(research, lang)}</p>}
     {
